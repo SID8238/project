@@ -69,8 +69,23 @@ async function addMoney(userId, amount) {
     }
 }
 
-// async function getTransactions(userId){
-//     const 
-// }
+async function getTransactions(userId)
+{
+    const result = await pool.query(
+        `SELECT
+        wt.id,
+        wt.type,
+        wt.amount,
+        wt.status,
+        wt.created_At
+        FROM wallet_transactions wt
+        JOIN accounts a ON wt.account_id = a.id
+        WHERE a.user_id = $1
+        ORDER BY wt.created_at DESC`,
+        [userId]
+    );
 
-module.exports = { getWalletBalance, addMoney };
+    return result.rows;
+}
+
+module.exports = { getWalletBalance, addMoney, getTransactions };

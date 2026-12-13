@@ -1,4 +1,4 @@
-const { getWalletBalance, addMoney } = require("../services/wallet.services");
+const { getWalletBalance, addMoney, getTransactions } = require("../services/wallet.services");
 
 async function getBalance(req, res) {
     try{
@@ -72,4 +72,25 @@ async function addFunds(req, res) {
     }
 }
 
-module.exports = { getBalance, addFunds };
+async function fetchTransactions(req, res) {
+    try{
+        const userId = req.user.userId;
+
+        const transactions = await getTransactions(userId);
+
+        return res.status(200).json({
+            suucess: true,
+            count: transactions.length,
+            transactions
+        });
+    } catch(error) {
+        console.error("Transactions history error: ",error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not fetch transaction history"
+        });
+    }
+}
+
+module.exports = { getBalance, addFunds, fetchTransactions};
