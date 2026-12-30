@@ -1,4 +1,4 @@
-const { getWalletBalance, addMoney, getTransactions } = require("../services/wallet.services");
+const { getWalletBalance , addMoney, getTransactions , transferMoney } = require("../services/wallet.services");
 
 async function getBalance(req, res) {
     try{
@@ -93,4 +93,51 @@ async function fetchTransactions(req, res) {
     }
 }
 
-module.exports = { getBalance, addFunds, fetchTransactions};
+async function transferFunds(req, res) {
+    try {
+        const { recipientEmail, amount } = req.body;
+        
+        if ( typeof recipientEmail !== "string" || 
+            !recipientEmail.trim() ||
+            typeof amount !== "number" ||
+            !Number.isFinite(amount) ||
+            amount <= 0 ||
+            Math.round(Amount * 100) !== amount * 100
+        ) {
+            return res.status(400).json({
+            success: false,
+            message: "Valid recipient email and amount are required"
+            });
+        }
+
+        const sendUserId = req.user.userId;
+
+        const result = await transferMoney(
+            sendUserId,
+            recipientEmail.trim().toLowerCase(),
+            amount
+        );
+
+        return res.status(200).json({
+        success: true,
+        message: "Money transferred successfully",
+        ...result
+        });
+    } catch (error) {
+        if(error.statusCode){
+        return res.status(error.statusCode).json({
+            success: false,
+            message: error.message
+        });
+        }
+        console.error("Transfer error:",error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Money transfer failed"
+        });
+    }
+}
+
+
+module.exports = { getBalance, addFunds, fetchTransactions, transferFunds};
